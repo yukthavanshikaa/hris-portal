@@ -1,16 +1,48 @@
-# React + Vite
+# HRIS Portal — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite single-page application for the
+[HRIS Portal](../README.md), a role-based Human Resource Information System
+with Employee, HR, and Admin portals.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19, Vite, React Router 7 (nested layouts, protected routes)
+- Axios with credentials and JWT handling (`src/config.js`)
+- Custom modular CSS
 
-## React Compiler
+## Local development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Open http://localhost:5173. The backend API must be running separately
+(see the root README); by default the frontend calls
+`http://localhost:5001`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+To point at a different backend, copy `.env.example` to `.env.local` and set:
+
+```env
+VITE_API_URL=http://localhost:5001
+```
+
+## Scripts
+
+- `npm run dev` — Vite development server
+- `npm run build` — production build to `dist/`
+- `npm run preview` — preview the production build
+- `npm run lint` — ESLint
+- `npm start` — serve the production build (`serve -s dist -l $PORT`)
+
+## Structure
+
+- `src/App.jsx` — routing, layout wrappers, route guards (19 named routes + catch-all)
+- `src/config.js` — API base URL and Axios interceptors
+- `src/components/` — employee/HR layouts, sidebars, `ProtectedRoute`
+- `src/pages/` — Login, employee pages (Dashboard, Attendance, Leave,
+  Payroll, Documents, Organization, Assistant) and HR pages (HRDashboard,
+  HREmployees, HRAttendance, HRLeaveApproval, HRDocuments, HRPayroll)
+
+See the [root README](../README.md) for features, roles, security notes,
+deployment status, and full setup instructions.
