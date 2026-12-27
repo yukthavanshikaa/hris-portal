@@ -1,15 +1,18 @@
 # HRIS Portal — Role-Based Human Resource Information System
 
-A full-stack, enterprise-grade Human Resource Information System (HRIS) designed to streamline workforce management, attendance tracking, leave requests, payroll administration, compliance document verification, and organizational hierarchy visualization. Built with React, Vite, Node.js, Express, Prisma ORM, PostgreSQL, and Supabase Storage, featuring an interactive role-grounded Company Assistant.
+A full-stack Human Resource Information System (HRIS) designed to streamline workforce management, attendance tracking, leave requests, payroll administration, compliance document verification, and organizational hierarchy visualization. Built with React, Vite, Node.js, Express, Prisma ORM, PostgreSQL, and Supabase Storage, featuring an interactive role-grounded Company Assistant.
 
-**Live Application:** [https://hris-frontend-production-9465.up.railway.app](https://hris-frontend-production-9465.up.railway.app)  
-**GitHub Repository:** [https://github.com/yukthavanshika/hris-portal](https://github.com/yukthavanshika/hris-portal)
+**GitHub Repository:** [https://github.com/yukthavanshikaa/hris-portal](https://github.com/yukthavanshikaa/hris-portal)
+
+> **Deployment status:** A previous Railway deployment is no longer available.
+> The intended deployment option is Render, using the included `render.yaml`.
+> A live demo link will be added here once a deployment is verified working.
 
 ---
 
 ## 1. Project Overview
 
-The **HRIS Portal** is a production-deployed web application that automates core human resource operations for modern organizations. Designed with strict separation of concerns, defensive security guardrails, and role-based access control (RBAC), the platform provides tailored interfaces for three distinct personas: **Employees**, **HR Administrators**, and **System Administrators**.
+The **HRIS Portal** is a web application that automates core human resource operations for modern organizations. Designed with strict separation of concerns, defensive security guardrails, and role-based access control (RBAC), the platform provides tailored interfaces for three distinct personas: **Employees**, **HR Administrators**, and **System Administrators**.
 
 From daily clock-ins and self-service leave applications to company-wide payroll ledger processing and hierarchical reporting trees, the portal centralizes operational workflows into a unified, responsive single-page application backed by robust RESTful APIs.
 
@@ -105,8 +108,8 @@ From daily clock-ins and self-service leave applications to company-wide payroll
 - **Cloud Storage:** Supabase Storage (Private bucket)
 
 ### Infrastructure & Deployment
-- **Hosting Platform:** Railway (Independent Frontend and Backend services)
-- **Continuous Deployment:** CLI-managed production releases
+- **Intended Hosting Platform:** Render (separate frontend and backend services, configured in `render.yaml`)
+- **Status:** Not currently deployed; a previous Railway deployment is unavailable
 
 ---
 
@@ -140,7 +143,11 @@ From daily clock-ins and self-service leave applications to company-wide payroll
 - **Peer Privacy Protection:** Strict database scoping ensures employees cannot view or query peers' salary, leave balances, or documents.
 - **Administrative Account Safety:** Database transactions prevent self-deletion (`req.user.userId === target.userId`) and disallow HR users from removing Admin accounts.
 - **File Validation:** Multer filters restrict file uploads to PDF, JPEG, and PNG formats with a strict 10MB file size ceiling.
-- **Environment Isolation:** Zero credentials, tokens, passwords, or connection strings are stored in code or repository commits (`.gitignore` enforces isolation).
+- **Environment Isolation:** No credentials, tokens, passwords, or connection strings are stored in the current code; `.gitignore` excludes `.env` files, and deployment secrets are supplied through the hosting platform.
+
+### Known Security Limitations (documented, not yet changed)
+- **Legacy `/uploads` static route:** `backend/server.js` still serves a local `uploads/` directory publicly via `express.static`. Documents are now stored in private Supabase Storage, so this legacy route should be removed or access-controlled before any production use; any file placed in `uploads/` would be publicly reachable.
+- **JWT in sessionStorage:** The frontend stores the JWT in `sessionStorage` (`hrisToken`) in addition to the HTTP-only cookie. Tokens in web storage are readable by any JavaScript running on the page, so an XSS flaw could expose them. Moving to cookie-only authentication is a recommended future security improvement.
 
 ---
 
@@ -168,26 +175,37 @@ The **Company Assistant** provides natural language inquiry resolution grounded 
 
 ## 9. Testing & Quality Verification
 
-The HRIS Portal has undergone functional and regression verification:
-- **Linting & Code Quality:** Frontend passed ESLint checks (`eslint .`).
-- **Production Build:** Vite production build compiles with zero errors, producing optimized assets.
-- **Backend Syntax:** All Node.js backend route handlers and utilities passed syntax verification (`node -c`).
-- **Schema Integrity:** Prisma schema validated via `prisma validate`.
-- **Health Checks:** Production API health verified at `/api/health` returning `200 OK`.
-- **Unauthenticated Protection:** Protected endpoints reject unauthorized calls with `401 Unauthorized`.
-- **SPA Routing:** All 16 primary frontend application routes verified returning `200 OK`.
-- **Comprehensive Functional Audit:** Full-scope audit confirmed 0 P0 and 0 P1 defects across all functional modules.
+Automated test coverage is currently absent: the repository contains no test
+files, and the backend `npm test` script is the default placeholder that
+reports no test specified. Adding automated tests is a planned improvement.
+
+Verification performed so far has been manual and build-level:
+- **Linting:** Frontend ESLint configuration is included (`npm run lint` in `frontend/`).
+- **Production Build:** Frontend builds with Vite (`npm run build` in `frontend/`).
+- **Schema:** Prisma schema is defined in `backend/prisma/schema.prisma` with migrations in `backend/prisma/migrations/`.
+- **Routes:** The frontend defines 19 named routes plus a catch-all route.
+- **API Protection:** Protected endpoints require a valid JWT and return `401 Unauthorized` for unauthenticated calls; a health endpoint is available at `/api/health` when the backend is running.
 
 ---
 
 ## 10. Deployment
 
-The application is deployed on Railway across two isolated micro-services:
+The application is not currently deployed. A previous Railway deployment
+(frontend and backend services) is no longer available.
 
-| Service | Environment | Endpoint |
+The intended deployment option is [Render](https://render.com), using the
+`render.yaml` Blueprint included in this repository, which defines:
+
+| Service | Type | Notes |
 | :--- | :--- | :--- |
-| **Frontend** | Production (Railway) | [https://hris-frontend-production-9465.up.railway.app](https://hris-frontend-production-9465.up.railway.app) |
-| **Backend API** | Production (Railway) | `https://hris-backend-production-34ba.up.railway.app` |
+| **hris-backend** | Node web service (`backend/`) | Build: `npm install && npx prisma generate`; start: `node server.js`; health check: `/api/health` |
+| **hris-frontend** | Static site (`frontend/`) | Build: `npm install && npm run build`; publishes `dist/` with SPA rewrite to `index.html` |
+
+Secrets (`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL`) are marked `sync: false` in
+`render.yaml` and must be set in the Render dashboard; they are not stored in
+this repository. No successful deployment is claimed until the services are
+deployed and verified.
 
 ---
 
@@ -201,7 +219,7 @@ The application is deployed on Railway across two isolated micro-services:
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/yukthavanshika/hris-portal.git
+git clone https://github.com/yukthavanshikaa/hris-portal.git
 cd hris-portal
 ```
 
@@ -212,17 +230,24 @@ cd backend
 npm install
 ```
 
-Create a `.env` file in `backend/` with your local or development parameters (the repository excludes secrets):
+Create a `.env` file in `backend/` based on `backend/.env.example` (the repository excludes real secrets; never commit your `.env`):
 ```env
 PORT=5001
 DATABASE_URL=postgresql://<user>:<password>@<host>:<port>/<database>?schema=public
-JWT_SECRET=<your_secure_jwt_secret_key>
+DIRECT_URL=postgresql://<user>:<password>@<host>:<port>/<database>?schema=public
+JWT_SECRET=<a-long-random-secret>
 SUPABASE_URL=https://<your_supabase_project_id>.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=<your_supabase_service_role_key>
-SUPABASE_BUCKET=employee-documents
-CLIENT_URL=http://localhost:5173
+SUPABASE_STORAGE_BUCKET=documents
+FRONTEND_URL=http://localhost:5173
 NODE_ENV=development
 ```
+
+`DATABASE_URL` is used by the running application (Prisma client), while
+`DIRECT_URL` is required by `backend/prisma7.config.ts` for Prisma CLI
+operations such as migrations. `FRONTEND_URL` is the allowed CORS origin
+(comma-separated for multiple origins). `SUPABASE_STORAGE_BUCKET` defaults to
+`documents` if unset.
 
 Initialize the database schema with Prisma:
 ```bash
@@ -230,9 +255,12 @@ npx prisma generate
 npx prisma migrate deploy
 ```
 
-*(Optional)* Run the seed script to populate realistic organizational structure:
+*(Optional)* Run the seed script to populate demo organizational data. The
+seed script requires `SEED_EMPLOYEE_PASSWORD` to be set (it is used as the
+password for the seeded demo employee accounts; choose your own value and do
+not commit it):
 ```bash
-SEED_EMPLOYEE_PASSWORD=<your_temporary_seed_password> node seed.js
+SEED_EMPLOYEE_PASSWORD="replace-with-your-demo-password" node seed.js
 ```
 
 Start the backend development server:
@@ -248,7 +276,9 @@ cd ../frontend
 npm install
 ```
 
-Create a `.env` or `.env.local` file in `frontend/` (optional for local dev as it defaults to port 5001):
+Create a `.env` or `.env.local` file in `frontend/` based on
+`frontend/.env.example` (optional for local dev, as the API URL defaults to
+`http://localhost:5001` in `frontend/src/config.js`):
 ```env
 VITE_API_URL=http://localhost:5001
 ```
@@ -267,8 +297,11 @@ Open your browser and navigate to `http://localhost:5173`.
 hris-portal/
 ├── .gitignore                    # Root exclusions (.env, node_modules, build artifacts)
 ├── README.md                     # Project documentation
+├── LICENSE                       # MIT License
+├── render.yaml                   # Render Blueprint (intended deployment)
 ├── backend/
 │   ├── .gitignore                # Backend-specific exclusions
+│   ├── .env.example              # Backend environment variable template (placeholders only)
 │   ├── package.json              # Backend dependencies and scripts
 │   ├── server.js                 # Express application initialization and middleware
 │   ├── seed.js                   # Database seeder for demo organizational data
@@ -300,6 +333,7 @@ hris-portal/
 │       └── organization.js       # Organization tree and directory endpoints
 └── frontend/
     ├── .gitignore                # Frontend-specific exclusions
+    ├── .env.example              # Frontend environment variable template (placeholders only)
     ├── package.json              # Frontend dependencies and scripts
     ├── vite.config.js            # Vite bundler configuration
     ├── eslint.config.js          # ESLint rules
@@ -338,14 +372,18 @@ hris-portal/
 
 ## 13. Screenshots
 
-*(Screenshots can be added to demonstrate key views in presentation submissions or portfolios)*
+Screenshots have not been added yet. After the application is deployed and
+verified with demo data, the following actual screenshots should be captured
+and placed in `docs/screenshots/`:
 
-- **Employee Dashboard:** Overview of employee status, personalized greeting, and quick links.
-- **HR Dashboard:** Operational overview featuring metric cards, action banners, and module access.
+- **Employee Dashboard:** Employee status, greeting, and quick links.
+- **HR Dashboard:** Metric cards, action-required alerts, and module access.
 - **Employee Management:** Staff table with search, role selection, reporting manager assignment, and profile modal.
-- **Payroll Management:** Company payroll ledger with financial KPI summary, CSV export, and printable payslip modal.
-- **Organization Hierarchy:** Visual recursive reporting tree with search and collapsible branches.
-- **Company Assistant:** Interactive conversational interface handling employee personal queries and HR operational lookups.
+- **Payroll Management:** Company payroll ledger with KPI summary, CSV export, and printable payslip.
+- **Organization Hierarchy:** Reporting tree with search.
+- **Company Assistant:** Conversational interface for employee and HR queries.
+
+Only demo/seed data should appear in screenshots; no real personal data.
 
 ---
 
